@@ -1,9 +1,10 @@
 -- macros/drop_ci_schema.sql
-{% macro drop_ci_schema(schema, database=None) %}
+{% macro drop_ci_schema(schema, database=None, dry_run=False) %}
 
   {{ log("=== drop_ci_schema: start ===", info=true) }}
   {{ log("Input schema   : " ~ schema, info=true) }}
   {{ log("Input database : " ~ (database if database else "(none, using target.database)"), info=true) }}
+  {{ log("Dry run        : " ~ dry_run, info=true) }}
 
   {# require a schema #}
   {% if not schema %}
@@ -54,10 +55,18 @@
     {%- endset %}
     {{ log("Dropping [" ~ loop.index ~ "/" ~ total ~ "]: " ~ sname, info=true) }}
     {{ log("  SQL: " ~ drop_sql, info=true) }}
-    {% do run_query(drop_sql) %}
-    {{ log("  Dropped: " ~ sname, info=true) }}
+    {% if dry_run %}
+      {{ log("  [DRY RUN] not executed: " ~ sname, info=true) }}
+    {% else %}
+      {% do run_query(drop_sql) %}
+      {{ log("  Dropped: " ~ sname, info=true) }}
+    {% endif %}
   {% endfor %}
 
-  {{ log("=== drop_ci_schema: done, dropped " ~ total ~ " schema(s) ===", info=true) }}
+  {% if dry_run %}
+    {{ log("=== drop_ci_schema: dry run, would drop " ~ total ~ " schema(s) ===", info=true) }}
+  {% else %}
+    {{ log("=== drop_ci_schema: done, dropped " ~ total ~ " schema(s) ===", info=true) }}
+  {% endif %}
 
 {% endmacro %}
