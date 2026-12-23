@@ -9,18 +9,19 @@
   {% set db = (database if database else target.database) %}
 
   {# enforce CI naming rules #}
-  {% if not schema.startswith('DBT_CI_PR_') %}
-    {{ exceptions.raise_compiler_error("schema must start with DBT_CI_PR_") }}
+  {% if not (schema.startswith('DBT_CI_PR_') or schema.startswith('DBT_ACTIONS_CI_FIXTURE_PR_')) %}
+    {{ exceptions.raise_compiler_error("schema must start with DBT_CI_PR_ or DBT_ACTIONS_CI_FIXTURE_PR_") }}
   {% endif %}
   {% if not db.endswith('_TEST_DB') %}
     {{ exceptions.raise_compiler_error("database must end with _TEST_DB") }}
   {% endif %}
 
-  {# find all schemas in db that start with the schema name #}
+  {# match the schema and its derived schemas (<schema>_<custom>) only, so DBT_CI_PR_15 never matches DBT_CI_PR_154 #}
   {% set find_sql -%}
     select schema_name
     from {{ adapter.quote(db) }}.information_schema.schemata
-    where schema_name ilike '{{ schema }}%'
+    where schema_name = '{{ schema }}'
+       or startswith(schema_name, '{{ schema }}_')
   {%- endset %}
 
   {% set res = run_query(find_sql) %}

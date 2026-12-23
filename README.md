@@ -49,7 +49,7 @@ Parameters:
 ## DBT-core Github Actions
 
 ### drop_ci_schema
-Drop a schema based on the schema and database parameters. This macro is used strictly in the CI jobs and is hard-coded to only work for schemas prefixed with DBT_CI_PR_ and databases suffixed with _TEST_DB. 
+Drop a schema based on the schema and database parameters. This macro is used strictly in the CI jobs and is hard-coded to only work for schemas prefixed with DBT_CI_PR_ or DBT_ACTIONS_CI_FIXTURE_PR_ and databases suffixed with _TEST_DB. It drops the schema with that exact name and schemas named `<schema>_<custom>`, but no other schema, so `DBT_CI_PR_15` does not drop `DBT_CI_PR_154`.
 
 Parameters:
   - `schema`: Name of the schema to be dropped recursively.
